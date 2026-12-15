@@ -1,48 +1,46 @@
-# ESP32 OLED Arcade
+# APEX OLED Arcade
 
-An ESP32-hosted mini arcade with games drawn on a 128×64 SSD1306 I²C OLED. The OLED shows the game selection menu and gameplay, while a webpage hosted by the ESP32 lets you choose a game and sends its controls.
+A phone-controlled mini arcade built with an ESP32 and a 128×64 SSD1306 I²C OLED display. The ESP32 hosts a local Wi-Fi access point, serves a five-button controller webpage, runs six arcade games, and draws the action on the OLED.
 
-## Sketches
+> For a visual project overview, see [APEX_OLED_Arcade_Project_Introduction.pdf](APEX_OLED_Arcade_Project_Introduction.pdf).
 
-- **APEX_OLED_ARCADE_SPACED_FIVE_BUTTON_GAMEPAD.ino** — **APEX OLED Arcade** with a five-button spaced gamepad web UI and **6 games**: Snake, Pong, Breakout, Flappy Bird, Car Racing, and Space Shooter.
-- **ESP32_OLED_Arcade.ino** — Mini arcade with 3 games: Flappy Bird, Car Racing, and Space Shooter.
-- **ESP32_Racing_Dashboard.ino** — Racing dashboard sketch.
+## How it works
 
-## Games and controls
+`	ext
+PHONE (Controller webpage) ──▶ ESP32 (Wi-Fi + game logic) ──▶ OLED (128×64 display)
+`
 
-### APEX OLED Arcade (APEX_OLED_ARCADE_SPACED_FIVE_BUTTON_GAMEPAD.ino)
+1. The ESP32 starts its local Wi-Fi access point and web server.
+2. Your phone or computer joins that network and opens the controller webpage at `http://192.168.4.1`.
+3. Each button press sends a command to the ESP32, which updates the active game and redraws the OLED. No router or external internet connection is required.
 
-- **Snake** — Steer the snake to eat food and grow without hitting walls or yourself.
-- **Pong** — Move your paddle up/down to rally against the CPU.
-- **Breakout** — Move the paddle left/right to bounce the ball and clear all bricks.
-- **Flappy Bird** — Tap to flap through the pipes.
-- **Car Racing** — Change lanes to dodge oncoming traffic.
-- **Space Shooter** — Move the ship left/right and fire to clear the alien wave.
+## Six included games (APEX_OLED_ARCADE_SPACED_FIVE_BUTTON_GAMEPAD.ino)
 
-### ESP32 OLED Arcade (ESP32_OLED_Arcade.ino)
+| Game | Goal | Main input |
+|---|---|---|
+| **Snake** | Eat food and avoid walls and your own body. | Four directions |
+| **Pong** | Keep the ball in play against the computer paddle. | Up / Down |
+| **Breakout** | Bounce the ball into bricks with your paddle. | Left / Right |
+| **Flappy Bird** | Flap through the gaps between pipes. | Up / Centre |
+| **Car Racing** | Switch lanes to avoid traffic. | Left / Right |
+| **Space Shooter** | Move the ship and fire at aliens. | Left / Right / Centre |
 
-#### Flappy Bird
-- Choose **FLAPPY BIRD** on the webpage to start.
-- Tap **TAP TO FLAP**, press Space, or press Up Arrow to flap.
-- Use **RESTART** to try again and **← CHOOSE ANOTHER GAME** to return to selection.
+## Controller and controls
 
-#### Car Racing
-- Choose **CAR RACING** on the webpage to start.
-- Use **LEFT** and **RIGHT** on the webpage, or the arrow keys, to change lanes.
-- Traffic is spaced out for easier play, and crashes trigger as soon as the car sprites touch. Use **RESTART RACE** to try again and **← CHOOSE ANOTHER GAME** to switch games.
+The webpage has five large touch buttons (four direction buttons and a centre action button), plus controls to return to the game list and restart the current game. Each press sends one command; holding a button does not repeat movement.
 
-#### Space Shooter
-- Choose **SPACE SHOOTER** on the webpage to start.
-- Use the left/right controls to move the ship and hold **FIRE** to shoot the aliens.
-- On a keyboard, use the left/right arrows or A/D to move and hold Space or Up Arrow to fire.
-- Clear the alien wave to score a bonus. Use **RESTART SPACE SHOOTER** to try again.
+| Button | Use |
+|---|---|
+| **Up / Down** | Change direction in Snake, move the Pong paddle, or flap in Flappy Bird. |
+| **Left / Right** | Steer in Snake, Breakout, Car Racing, and Space Shooter. |
+| **Centre action** | Flap in Flappy Bird or fire in Space Shooter. |
 
 ## Hardware
 
 - Classic ESP32 DevKit or ESP32 FM DevKit
 - 128×64 SSD1306 I²C OLED module (4-pin: GND, VCC, SCL, SDA)
-- USB data cable
-- Phone or computer with Wi-Fi and a modern browser
+- Jumper wires and USB data cable / suitable power
+- Phone, tablet, or computer with Wi-Fi and a modern browser
 
 ### OLED wiring
 
@@ -59,48 +57,49 @@ The sketch expects OLED I²C address `0x3C`. If your OLED uses `0x3D`, change `o
 
 > GPIO27 is available on classic ESP32 DevKit boards, but not ESP32-C3 boards. This wiring/code targets the classic ESP32.
 
-## Software
+## Software and scores
 
 - Arduino IDE 2.x
-- Espressif ESP32 board package
+- Espressif ESP32 board package (`WiFi`, `WebServer`, and `Wire` are included)
 - **U8g2** library by olikraus, installed from Arduino IDE Library Manager
 
-`WiFi`, `WebServer`, and `Wire` are included with the ESP32 Arduino board package.
+The main loop handles web requests and updates the active game on a timed frame rate. Scores and best score are displayed; the best score is held in memory and is not saved after power is removed.
 
 ## Upload
 
 1. Install the ESP32 board package through Boards Manager if needed.
 2. Install **U8g2** through Library Manager.
-3. Open `APEX_OLED_ARCADE_SPACED_FIVE_BUTTON_GAMEPAD.ino` (or `ESP32_OLED_Arcade.ino`).
+3. Open `APEX_OLED_ARCADE_SPACED_FIVE_BUTTON_GAMEPAD.ino`.
 4. Connect the ESP32 by USB. Select **Tools → Board → esp32 → ESP32 Dev Module** and the correct serial port.
 5. Click **Upload**. If it pauses at “Connecting…”, hold BOOT until uploading begins, then release it.
-6. Open **Tools → Serial Monitor** at **115200 baud** and press EN/Reset. The monitor prints the Wi-Fi name, password, and address.
+6. Open **Tools → Serial Monitor** at **115200 baud** and press EN/Reset.
 
 ## Play
 
 1. Connect your phone or computer to the ESP32 Wi-Fi network:
-   - For `APEX_OLED_ARCADE_SPACED_FIVE_BUTTON_GAMEPAD.ino`: SSID **ESP32-dipan**, Password **12345678**
-   - For `ESP32_OLED_Arcade.ino`: SSID **ESP32-OLED-Arcade**, Password **arcadeplay32**
+   - **APEX OLED Arcade (APEX_OLED_ARCADE_SPACED_FIVE_BUTTON_GAMEPAD.ino):** SSID **ESP32-dipan**, Password **12345678**
+   - **ESP32 OLED Arcade (ESP32_OLED_Arcade.ino):** SSID **ESP32-OLED-Arcade**, Password **arcadeplay32**
    If prompted about internet, choose to stay connected.
 2. Open **http://192.168.4.1** in a regular browser while still connected to the ESP32 network.
-3. Choose a game on the webpage. That game starts on the OLED.
-4. Use the matching webpage controls to play or switch games.
-
-The ESP32 serves the webpage locally; no router or internet is required.
+3. Choose a game on the webpage to start it on the OLED and play using the five-button controller.
 
 ## Project files
 
 `	ext
 ESP32-Racing-Dashboard/
 ├── APEX_OLED_ARCADE_SPACED_FIVE_BUTTON_GAMEPAD.ino  # 6-game APEX OLED Arcade with 5-button gamepad UI
+├── APEX_OLED_Arcade_Project_Introduction.pdf        # Project overview and presentation slides
 ├── ESP32_OLED_Arcade.ino                            # 3-game Wi-Fi server, webpage controls, and OLED menu
 ├── ESP32_Racing_Dashboard.ino                       # Racing dashboard sketch
 └── README.md                                        # Wiring and setup guide
 `
 
-## Customize
+## Possible future improvements
 
-Change the Wi-Fi name and password near the top of the sketch. The password must be at least 8 characters.
+- Save high scores persistently
+- Add sound or vibration feedback
+- Create more games and difficulty levels
+- Build a portable enclosure with a battery
 
 ## Troubleshooting
 
