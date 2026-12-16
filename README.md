@@ -4,6 +4,12 @@ A phone-controlled mini arcade built with an ESP32 and a 128×64 SSD1306 I²C OL
 
 > For a visual project overview, see [APEX_OLED_Arcade_Project_Introduction.pdf](APEX_OLED_Arcade_Project_Introduction.pdf).
 
+## Photos
+
+| Web Interface | OLED Breadboard | Full Setup |
+|---|---|---|
+| ![Web Interface](images/web_interface.jpg) | ![OLED Breadboard](images/oled_breadboard.jpg) | ![Full Setup](images/full_setup.jpg) |
+
 ## How it works
 
 `	ext
